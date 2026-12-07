@@ -1,0 +1,12 @@
+{
+  "name": "socivai",
+  "version": "0.0.0",
+  "description": "SociVai from the command line: every tool of SociVai's API is a command.",
+  "license": "MIT",
+  "author": "Snoke Labs, LLC",
+  "homepage": "https://socivai.com",
+  "repository": { "type": "git", "url": "git+https://github.com/snokelabs/socivai-cli.git", "directory": "npm" },
+  "bin": { "socivai": "bin/socivai.js" },
+  "files": ["bin/socivai.js", "README.md"],
+  "engines": { "node": ">=18" }
+}

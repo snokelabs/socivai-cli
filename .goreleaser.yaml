@@ -1,0 +1,49 @@
+# The CLI's release (SV-115): run by .github/workflows/release.yml on a version tag. Binaries for macOS, Linux and
+# Windows, the GitHub release with checksums, and the Homebrew cask in snokelabs/homebrew-tap
+# (brew install snokelabs/tap/socivai). npm is published by the workflow's second job (trusted publishing).
+version: 2
+project_name: socivai
+
+before:
+  hooks:
+    - go mod tidy
+    - go test ./...
+
+builds:
+  - main: .
+    binary: socivai
+    env: [CGO_ENABLED=0]
+    goos: [darwin, linux, windows]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags: ["-s -w -X github.com/snokelabs/socivai-cli/internal/cli.Version={{ .Version }}"]
+
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    files: [LICENSE, README.md]
+
+checksum:
+  name_template: checksums.txt
+
+homebrew_casks:
+  - name: socivai
+    repository:
+      owner: snokelabs
+      name: homebrew-tap
+      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+    homepage: https://socivai.com
+    description: SociVai from the command line
+    license: MIT
+    hooks:
+      post:
+        install: |
+          if OS.mac?
+            system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "#{staged_path}/socivai"]
+          end
+
+changelog:
+  sort: asc

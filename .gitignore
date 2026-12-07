@@ -1,0 +1,4 @@
+/dist/
+/socivai
+*.test
+.DS_Store
